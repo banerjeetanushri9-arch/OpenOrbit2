@@ -1,0 +1,1597 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Open Orbit | Contributor Dashboard 🌱</title>
+  <meta name="description" content="Manage your seed profile, simplify repositories, translate issues, and grow your open source career in our digital garden.">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            forest: {
+              DEFAULT: '#166534',
+              light: '#15803d',
+              dark: '#14532d',
+              night: '#06180c',
+            },
+            mint: {
+              DEFAULT: '#86EFAC',
+              light: '#bbf7d0',
+              dark: '#4ade80',
+            },
+            cream: {
+              DEFAULT: '#FEFCE8',
+              light: '#fefefe',
+              dark: '#fef9c3',
+            },
+            earth: {
+              DEFAULT: '#92400E',
+              light: '#b45309',
+              dark: '#78350f',
+            },
+            sky: {
+              DEFAULT: '#38BDF8',
+              light: '#7dd3fc',
+              dark: '#0284c7',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Poppins', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- External Resources -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700;850&display=swap" rel="stylesheet">
+  
+  <!-- React & Babel CDNs (pinned stable versions for reliability) -->
+  <script src="https://unpkg.com/react@18.2.0/umd/react.development.js" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.2.0/umd/react-dom.development.js" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.23.2/babel.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.1/dist/umd/lucide.min.js"></script>
+
+  <!-- Custom styles -->
+  <style>
+    /* Custom grid backgrounds matching landing page */
+    .grid-bg-light {
+      background-image: radial-gradient(rgba(22, 101, 52, 0.04) 1.2px, transparent 1.2px);
+      background-size: 24px 24px;
+    }
+    .grid-bg-dark {
+      background-image: radial-gradient(rgba(134, 239, 172, 0.03) 1.2px, transparent 1.2px);
+      background-size: 24px 24px;
+    }
+    /* Glass panels styling */
+    .glass-panel {
+      background: rgba(254, 252, 232, 0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(22, 101, 52, 0.08);
+    }
+    .dark .glass-panel {
+      background: rgba(6, 24, 12, 0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(134, 239, 172, 0.08);
+    }
+    /* Growth progress scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(22, 101, 52, 0.2);
+      border-radius: 3px;
+    }
+    .dark ::-webkit-scrollbar-thumb {
+      background: rgba(134, 239, 172, 0.2);
+    }
+    /* Floating Animations */
+    @keyframes leaf-float {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-6px) rotate(2deg); }
+    }
+    .animate-leaf-float {
+      animation: leaf-float 5s ease-in-out infinite;
+    }
+    @keyframes pulse-soft {
+      0%, 100% { opacity: 0.95; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.02); }
+    }
+    .animate-pulse-soft {
+      animation: pulse-soft 2s ease-in-out infinite;
+    }
+    .hover-grow {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .hover-grow:hover {
+      transform: translateY(-4px) scale(1.015);
+      box-shadow: 0 12px 20px -8px rgba(22, 101, 52, 0.15);
+    }
+    .dark .hover-grow:hover {
+      box-shadow: 0 12px 20px -8px rgba(134, 239, 172, 0.1);
+    }
+  </style>
+
+  <!-- Immediate script to prevent theme flash -->
+  <script>
+    const theme = localStorage.getItem('theme') || 'light';
+    if (theme === 'dark') {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+  </script>
+</head>
+<body class="bg-[#FEFCE8] text-slate-800 dark:bg-forest-night dark:text-emerald-100 transition-colors duration-300 grid-bg-light dark:grid-bg-dark min-h-screen flex flex-col justify-between selection:bg-mint/30 selection:text-forest">
+
+  <!-- Root React App mounting point -->
+  <div id="root" class="flex-grow flex flex-col">
+    <!-- Loading fallback shown while Babel compiles -->
+    <div id="loading-screen" style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;background:#FEFCE8;">
+      <div style="font-size:48px;animation:spin 2s linear infinite">🌱</div>
+      <div style="font-family:'Inter',sans-serif;font-size:1.1rem;font-weight:600;color:#166534">Growing your garden...</div>
+      <div style="font-family:'Inter',sans-serif;font-size:0.8rem;color:#6b7280">Loading the Open Orbit dashboard</div>
+      <style>@keyframes spin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}</style>
+    </div>
+  </div>
+
+  <!-- React TS App Scripts compiling in browser -->
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+
+    // --- Mock Database Configuration & Simulation ---
+    const INITIAL_REPOSITORIES = [
+      {
+        id: "repo-1",
+        name: "facebook/react",
+        url: "https://github.com/facebook/react",
+        description: "A declarative, efficient, and flexible JavaScript library for building user interfaces.",
+        difficulty: "Sprout",
+        difficultyText: "Beginner Friendly",
+        language: "JavaScript/TypeScript",
+        stars: "220k",
+        forks: "45k",
+        openIssuesCount: 12,
+        maintainers: "Dan Abramov, Lauren Tan",
+        learningCurve: "Gentle",
+        techStack: ["React", "JavaScript", "Flow", "Webpack"],
+        purpose: "Core library power-housing client-side rendering globally.",
+        structure: [
+          { name: "packages/", type: "dir", desc: "Main source workspace containing react core packages" },
+          { name: "packages/react-dom/", type: "dir", desc: "DOM rendering logic - entry point for browser updates" },
+          { name: "packages/react-dom/src/client/ReactDOMRoot.js", type: "file", desc: "Creates the browser element tree root (★ Entry Point)", isEntry: true },
+          { name: "packages/react/src/ReactHooks.js", type: "file", desc: "Hook state engines (useState, useEffect) (⚠ Main Logic)", isLogic: true },
+          { name: "package.json", type: "file", desc: "Package config file and scripts (✓ Config File)", isConfig: true }
+        ],
+        opportunities: [
+          "Fix typo errors in package logs",
+          "Add validation to development environment warning checks",
+          "Improve inline docs inside hooks"
+        ]
+      },
+      {
+        id: "repo-2",
+        name: "vercel/next.js",
+        url: "https://github.com/vercel/next.js",
+        description: "The React Framework for the Web. Used by some of the world's largest companies.",
+        difficulty: "Plant",
+        difficultyText: "Intermediate",
+        language: "TypeScript/Rust",
+        stars: "118k",
+        forks: "26k",
+        openIssuesCount: 8,
+        maintainers: "Tim Neutkens, Lee Robinson",
+        learningCurve: "Moderate",
+        techStack: ["Next.js", "TypeScript", "Rust", "React"],
+        purpose: "Fullstack framework facilitating server-side rendering and static building.",
+        structure: [
+          { name: "packages/next/", type: "dir", desc: "NextJS core module framework source files" },
+          { name: "packages/next/src/server/next-server.ts", type: "file", desc: "Handles node server configurations (⚠ Main Logic)", isLogic: true },
+          { name: "packages/next/src/client/index.tsx", type: "file", desc: "Initializes React components on client boot (★ Entry Point)", isEntry: true },
+          { name: "tsconfig.json", type: "file", desc: "TypeScript config configurations (✓ Config File)", isConfig: true }
+        ],
+        opportunities: [
+          "Validate warning outputs on incorrect routes",
+          "Add test coverage for prefetching link queries",
+          "Optimize development overlay layout formatting"
+        ]
+      },
+      {
+        id: "repo-3",
+        name: "tailwindlabs/tailwindcss",
+        url: "https://github.com/tailwindlabs/tailwindcss",
+        description: "A utility-first CSS framework for rapid UI development.",
+        difficulty: "Sprout",
+        difficultyText: "Beginner Friendly",
+        language: "TypeScript/CSS",
+        stars: "78k",
+        forks: "4.1k",
+        openIssuesCount: 15,
+        maintainers: "Adam Wathan, Robin Malfait",
+        learningCurve: "Easy",
+        techStack: ["CSS", "JavaScript", "PostCSS"],
+        purpose: "Compiler engine parsing Utility CSS classes into compiled stylesheets.",
+        structure: [
+          { name: "src/processTailwindFeatures.js", type: "file", desc: "Main class compiler engine (⚠ Main Logic)", isLogic: true },
+          { name: "src/index.js", type: "file", desc: "Module setup & plugin entry definitions (★ Entry Point)", isEntry: true },
+          { name: "tailwind.config.js", type: "file", desc: "Default theme settings (✓ Config File)", isConfig: true }
+        ],
+        opportunities: [
+          "Add new color shades to the default config list",
+          "Clarify error alerts on illegal utility declarations",
+          "Create templates for missing documentation grids"
+        ]
+      }
+    ];
+
+    const INITIAL_RESOURCES = [
+      { id: "res-1", title: "Git & GitHub Crash Course", type: "Video", duration: "25 mins", url: "https://youtube.com", category: "Web Development", desc: "Learn repository cloning, branch merging, and PR pushing safely." },
+      { id: "res-2", title: "Introduction to React Elements", type: "Tutorial", duration: "15 mins", url: "https://react.dev", category: "Web Development", desc: "Step-by-step documentation on React lifecycle hooks and UI nodes." },
+      { id: "res-3", title: "Contributing to Open Source: The Right Way", type: "Guide", duration: "10 mins", url: "https://github.com", category: "General", desc: "A guide on maintaining etiquette, reading readmes, and structuring PR lists." },
+      { id: "res-4", title: "Understanding Next.js Route Fetching", type: "Video", duration: "30 mins", url: "https://nextjs.org", category: "Web Development", desc: "Explaining page hydration, layout routes, and fetch configurations." }
+    ];
+
+    // --- MAIN REACT SHELL ---
+    function App() {
+      // States
+      const [user, setUser] = useState(() => {
+        const saved = localStorage.getItem('user');
+        return saved ? JSON.parse(saved) : null;
+      });
+      const [onboarded, setOnboarded] = useState(() => {
+        return localStorage.getItem('onboarded') === 'true';
+      });
+      const [activeTab, setActiveTab] = useState('overview'); // overview, simplify, translate, guide, tracker, achievements, analytics
+      const [viewState, setViewState] = useState(user ? (onboarded ? 'dashboard' : 'onboarding') : 'auth');
+      const [notifications, setNotifications] = useState([
+        { id: 1, title: "Welcome to Open Orbit!", message: "Your gardening journey has started. Make your seed profile to begin.", read: false, date: "Just now" }
+      ]);
+      const [showNotifications, setShowNotifications] = useState(false);
+      const [darkTheme, setDarkTheme] = useState(() => document.documentElement.classList.contains('dark'));
+
+      // Sync user data to localStorage
+      const saveUserSession = (userData, isFinishedOnboarding = false) => {
+        setUser(userData);
+        localStorage.setItem('user', JSON.stringify(userData));
+        if (userData) {
+          localStorage.setItem('onboarded', isFinishedOnboarding.toString());
+          setOnboarded(isFinishedOnboarding);
+          setViewState(isFinishedOnboarding ? 'dashboard' : 'onboarding');
+        } else {
+          localStorage.removeItem('user');
+          localStorage.removeItem('onboarded');
+          setOnboarded(false);
+          setViewState('auth');
+        }
+      };
+
+      // Theme toggle handler
+      const toggleTheme = () => {
+        if (darkTheme) {
+          document.documentElement.classList.remove('dark');
+          localStorage.setItem('theme', 'light');
+          setDarkTheme(false);
+        } else {
+          document.documentElement.classList.add('dark');
+          localStorage.setItem('theme', 'dark');
+          setDarkTheme(true);
+        }
+      };
+
+      useEffect(() => {
+        // lucide UMD export is either window.lucide or window.lucide.createIcons
+        try {
+          if (window.lucide && window.lucide.createIcons) {
+            window.lucide.createIcons();
+          } else if (window.createIcons) {
+            window.createIcons();
+          }
+        } catch(e) { /* icons optional */ }
+      }, [viewState, activeTab, showNotifications, darkTheme]);
+
+      // Handle Notifications
+      const addNotification = (title, message) => {
+        const newNotif = {
+          id: Date.now(),
+          title,
+          message,
+          read: false,
+          date: "Just now"
+        };
+        setNotifications(prev => [newNotif, ...prev]);
+      };
+
+      const markAllNotificationsRead = () => {
+        setNotifications(prev => prev.map(n => ({ ...n, read: true })));
+      };
+
+      return (
+        <div className="flex-grow flex flex-col min-h-screen">
+          {/* Header Navigation */}
+          <header className="sticky top-0 z-50 w-full glass-panel border-b border-forest/10 dark:border-mint/10 transition-colors duration-300">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+              <a className="flex items-center space-x-2.5 group" href="index.html">
+                <div className="relative flex items-center justify-center w-10 h-10 rounded-xl bg-forest dark:bg-mint text-cream dark:text-forest shadow-md shadow-forest/10 dark:shadow-mint/10">
+                  <i data-lucide="sprout" className="w-5 h-5 animate-leaf-float"></i>
+                </div>
+                <span className="font-display font-bold text-xl tracking-tight text-forest dark:text-mint">Open Orbit</span>
+              </a>
+
+              {user && viewState === 'dashboard' && (
+                <nav className="hidden md:flex items-center space-x-6 text-sm font-semibold text-forest/80 dark:text-emerald-300">
+                  <button onClick={() => setActiveTab('overview')} className={`hover:text-forest dark:hover:text-mint transition-colors ${activeTab === 'overview' ? 'text-forest dark:text-mint border-b-2 border-forest dark:border-mint pb-1' : ''}`}>Dashboard</button>
+                  <button onClick={() => setActiveTab('simplify')} className={`hover:text-forest dark:hover:text-mint transition-colors ${activeTab === 'simplify' ? 'text-forest dark:text-mint border-b-2 border-forest dark:border-mint pb-1' : ''}`}>Simplifier</button>
+                  <button onClick={() => setActiveTab('translate')} className={`hover:text-forest dark:hover:text-mint transition-colors ${activeTab === 'translate' ? 'text-forest dark:text-mint border-b-2 border-forest dark:border-mint pb-1' : ''}`}>Translator</button>
+                  <button onClick={() => setActiveTab('guide')} className={`hover:text-forest dark:hover:text-mint transition-colors ${activeTab === 'guide' ? 'text-forest dark:text-mint border-b-2 border-forest dark:border-mint pb-1' : ''}`}>Git Guide</button>
+                  <button onClick={() => setActiveTab('tracker')} className={`hover:text-forest dark:hover:text-mint transition-colors ${activeTab === 'tracker' ? 'text-forest dark:text-mint border-b-2 border-forest dark:border-mint pb-1' : ''}`}>Tracker</button>
+                </nav>
+              )}
+
+              <div className="flex items-center space-x-4">
+                {/* Theme Toggle */}
+                <button onClick={toggleTheme} className="p-2 rounded-lg hover:bg-forest/5 dark:hover:bg-mint/5 text-forest dark:text-mint transition-colors" aria-label="Toggle Theme">
+                  {darkTheme ? <i data-lucide="sun" className="w-5 h-5"></i> : <i data-lucide="moon" className="w-5 h-5"></i>}
+                </button>
+
+                {/* Notifications Bell */}
+                {user && (
+                  <div className="relative">
+                    <button onClick={() => { setShowNotifications(!showNotifications); markAllNotificationsRead(); }} className="p-2 rounded-lg hover:bg-forest/5 dark:hover:bg-mint/5 text-forest dark:text-mint transition-colors relative">
+                      <i data-lucide="bell" className="w-5 h-5"></i>
+                      {notifications.some(n => !n.read) && (
+                        <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-earth dark:bg-mint rounded-full"></span>
+                      )}
+                    </button>
+
+                    {/* Notifications Panel */}
+                    {showNotifications && (
+                      <div className="absolute right-0 mt-2 w-80 glass-panel border border-forest/10 rounded-2xl p-4 shadow-xl z-50 text-xs">
+                        <div className="flex items-center justify-between pb-2 border-b border-forest/5 mb-2 font-display font-bold text-forest dark:text-mint">
+                          <span>Garden Alerts</span>
+                          <span className="text-[10px] text-slate-400 font-normal">{notifications.length} notifications</span>
+                        </div>
+                        <div className="space-y-3 max-h-60 overflow-y-auto">
+                          {notifications.map(n => (
+                            <div key={n.id} className="p-2 rounded-lg bg-forest/5 dark:bg-mint/5 border border-forest/5 space-y-1">
+                              <h5 className="font-semibold text-slate-700 dark:text-emerald-100 flex items-center gap-1">
+                                <span className="w-1.5 h-1.5 bg-forest dark:bg-mint rounded-full"></span>
+                                {n.title}
+                              </h5>
+                              <p className="text-slate-500 dark:text-emerald-300 text-[11px] leading-relaxed">{n.message}</p>
+                              <span className="text-[9px] text-slate-400 block pt-1">{n.date}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {user ? (
+                  <div className="flex items-center gap-2">
+                    {/* User growth badge */}
+                    <span className="hidden md:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-forest/5 border border-forest/10 text-forest dark:bg-mint/5 dark:border-mint/10 dark:text-mint">
+                      🌱 {user.growthStage || 'Seed'}
+                    </span>
+                    <button onClick={() => saveUserSession(null)} className="px-4 py-2 rounded-xl text-xs font-semibold text-earth border border-earth/20 hover:bg-earth/5 dark:text-amber-450 dark:border-amber-450/20 dark:hover:bg-amber-450/5 transition-all">
+                      Sign Out
+                    </button>
+                  </div>
+                ) : (
+                  <button onClick={() => setViewState('auth')} className="px-4 py-2 rounded-xl text-sm font-semibold text-cream bg-forest hover:bg-forest-light dark:bg-mint dark:text-forest dark:hover:bg-mint-dark shadow-md shadow-forest/10 transition-all">
+                    Sign In
+                  </button>
+                )}
+              </div>
+            </div>
+          </header>
+
+          {/* MAIN PAGE STATE ROUTING */}
+          <main className="flex-grow flex flex-col justify-center items-center py-6 px-4">
+            {viewState === 'auth' && (
+              <AuthPage onLogin={(userData, isFinishedOnboard) => saveUserSession(userData, isFinishedOnboard)} />
+            )}
+            {viewState === 'onboarding' && (
+              <OnboardingFlow user={user} onComplete={(updatedUser) => saveUserSession(updatedUser, true)} addNotification={addNotification} />
+            )}
+            {viewState === 'dashboard' && (
+              <DashboardMain user={user} activeTab={activeTab} setActiveTab={setActiveTab} onUserUpdate={(updatedUser) => saveUserSession(updatedUser, true)} addNotification={addNotification} />
+            )}
+          </main>
+
+          {/* Footer */}
+          <footer className="bg-forest dark:bg-forest-night border-t border-mint/10 py-6 text-cream/75 transition-colors duration-300 text-center text-xs">
+            <p>&copy; 2026 Open Orbit. Growing codebases, one leaf at a time. 🌱</p>
+          </footer>
+        </div>
+      );
+    }
+
+    // --- AUTHENTICATION COMPONENT ---
+    function AuthPage({ onLogin }) {
+      const [isLogin, setIsLogin] = useState(true);
+      const [email, setEmail] = useState('');
+      const [password, setPassword] = useState('');
+      const [name, setName] = useState('');
+      const [gitUser, setGitUser] = useState('');
+      const [error, setError] = useState('');
+
+      const handleSubmit = (e) => {
+        e.preventDefault();
+        setError('');
+        if (!email || !password) {
+          setError('Please fill in all mandatory credentials.');
+          return;
+        }
+
+        if (isLogin) {
+          // Simulation Login
+          const mockUser = {
+            id: "user-99",
+            name: email.split('@')[0],
+            email: email,
+            githubUsername: email.split('@')[0] + "-git",
+            growthStage: "Seed",
+            streak: 0,
+            repositoriesCount: 0,
+            issuesSolved: 0,
+            prsOpened: 0,
+            prsMerged: 0,
+            badges: ["🌱 First Seed"],
+            activeRoadmap: null,
+            skillsPoints: { "Git": 10 }
+          };
+          onLogin(mockUser, false); // Sends user to onboarding first
+        } else {
+          // Simulation Register
+          if (!name) {
+            setError('Please supply a gardener name.');
+            return;
+          }
+          const mockUser = {
+            id: "user-100",
+            name: name,
+            email: email,
+            githubUsername: gitUser || (name.toLowerCase().replace(' ', '')),
+            growthStage: "Seed",
+            streak: 0,
+            repositoriesCount: 0,
+            issuesSolved: 0,
+            prsOpened: 0,
+            prsMerged: 0,
+            badges: ["🌱 First Seed"],
+            activeRoadmap: null,
+            skillsPoints: { "Git": 10 }
+          };
+          onLogin(mockUser, false);
+        }
+      };
+
+      const handleOAuth = (provider) => {
+        // Mocking OAuth callbacks
+        const mockUser = {
+          id: "user-oauth",
+          name: provider === 'github' ? "Octo Coder" : "Google Cloud Gardener",
+          email: `${provider}@openorbit.io`,
+          githubUsername: provider === 'github' ? "octocoder" : "googlegardener",
+          growthStage: "Seed",
+          streak: 1,
+          repositoriesCount: 0,
+          issuesSolved: 0,
+          prsOpened: 0,
+          prsMerged: 0,
+          badges: ["🌱 First Seed"],
+          activeRoadmap: null,
+          skillsPoints: { "Git": 20 }
+        };
+        onLogin(mockUser, false);
+      };
+
+      return (
+        <div className="w-full max-w-md glass-panel p-8 rounded-3xl border border-forest/10 shadow-2xl space-y-6 relative overflow-hidden transition-transform">
+          <div className="absolute -top-10 -right-10 w-24 h-24 bg-mint/10 dark:bg-mint/5 rounded-full blur-xl pointer-events-none"></div>
+          <div className="absolute -bottom-10 -left-10 w-24 h-24 bg-earth/5 dark:bg-earth/2 rounded-full blur-xl pointer-events-none"></div>
+          
+          <div className="text-center space-y-2">
+            <span className="text-[28px] animate-leaf-float inline-block">🌱</span>
+            <h2 className="font-display font-extrabold text-2xl text-forest dark:text-mint">
+              {isLogin ? "Welcome Back to the Garden" : "Claim Your Garden Plot"}
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-emerald-300">
+              {isLogin ? "Your seeds are waiting to blossom. Sign in to cultivate code." : "Register now to turn your coding seeds into actual merged contributions."}
+            </p>
+          </div>
+
+          <form onSubmit={handleSubmit} className="space-y-4 text-left">
+            {!isLogin && (
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-forest dark:text-mint">Gardener Name</label>
+                <input type="text" value={name} onChange={e => setName(e.target.value)} placeholder="e.g. Tanya Lopez" className="w-full px-4 py-2.5 rounded-xl border border-forest/10 bg-[#FEFCE8] dark:bg-[#06180c] focus:outline-none focus:border-forest dark:focus:border-mint text-sm" />
+              </div>
+            )}
+            {!isLogin && (
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-forest dark:text-mint">GitHub Username (Optional)</label>
+                <input type="text" value={gitUser} onChange={e => setGitUser(e.target.value)} placeholder="e.g. tanyalopez" className="w-full px-4 py-2.5 rounded-xl border border-forest/10 bg-[#FEFCE8] dark:bg-[#06180c] focus:outline-none focus:border-forest dark:focus:border-mint text-sm" />
+              </div>
+            )}
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-forest dark:text-mint">Email Address</label>
+              <input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="coder@garden.com" className="w-full px-4 py-2.5 rounded-xl border border-forest/10 bg-[#FEFCE8] dark:bg-[#06180c] focus:outline-none focus:border-forest dark:focus:border-mint text-sm" />
+            </div>
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-forest dark:text-mint">Security Password</label>
+              <input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="••••••••" className="w-full px-4 py-2.5 rounded-xl border border-forest/10 bg-[#FEFCE8] dark:bg-[#06180c] focus:outline-none focus:border-forest dark:focus:border-mint text-sm" />
+            </div>
+
+            {error && <p className="text-xs font-bold text-red-500">{error}</p>}
+
+            <button type="submit" className="w-full py-3.5 bg-forest hover:bg-forest-light dark:bg-mint dark:text-forest dark:hover:bg-mint-dark text-cream font-bold rounded-xl shadow-md transition-all hover:-translate-y-0.5">
+              {isLogin ? "Sign In & Cultivate" : "Sprout My Seed Profile"}
+            </button>
+          </form>
+
+          {/* Divider */}
+          <div className="relative flex items-center justify-center">
+            <div className="border-t border-forest/15 dark:border-mint/15 w-full"></div>
+            <span className="absolute bg-[#FEFCE8] dark:bg-forest-night px-3 text-[10px] text-slate-400 font-semibold uppercase tracking-wider">or plant via</span>
+          </div>
+
+          {/* OAuth Buttons */}
+          <div className="grid grid-cols-2 gap-4">
+            <button onClick={() => handleOAuth('github')} className="flex items-center justify-center px-4 py-2.5 rounded-xl border border-forest/15 hover:bg-forest/5 dark:border-mint/15 dark:hover:bg-mint/5 text-xs font-bold transition-all gap-1.5">
+              <i data-lucide="github" className="w-4 h-4 text-slate-800 dark:text-cream"></i>
+              GitHub
+            </button>
+            <button onClick={() => handleOAuth('google')} className="flex items-center justify-center px-4 py-2.5 rounded-xl border border-forest/15 hover:bg-forest/5 dark:border-mint/15 dark:hover:bg-mint/5 text-xs font-bold transition-all gap-1.5">
+              <i data-lucide="chrome" className="w-4 h-4 text-red-500"></i>
+              Google
+            </button>
+          </div>
+
+          <div className="text-center pt-2">
+            <button onClick={() => setIsLogin(!isLogin)} className="text-xs text-forest dark:text-mint hover:underline font-semibold">
+              {isLogin ? "New to Open Orbit? Create a profile" : "Already registered? Login to your dashboard"}
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    // --- ONBOARDING FLOW COMPONENT ---
+    function OnboardingFlow({ user, onComplete, addNotification }) {
+      const [step, setStep] = useState(1);
+      const [profile, setProfile] = useState({
+        name: user.name || '',
+        githubUsername: user.githubUsername || '',
+        educationLevel: 'Undergraduate',
+        experienceLevel: 'Beginner',
+        languages: [],
+        interests: [],
+        availableHours: '5-10 hours'
+      });
+
+      // Custom sprout stage values
+      const interestDomains = ["Web Development", "AI/ML", "Cybersecurity", "Mobile Development", "DevOps", "Cloud Computing"];
+      const languageList = ["JavaScript", "TypeScript", "Python", "Rust", "Go", "C++", "Java"];
+
+      const handleLanguages = (lang) => {
+        setProfile(prev => ({
+          ...prev,
+          languages: prev.languages.includes(lang) 
+            ? prev.languages.filter(l => l !== lang)
+            : [...prev.languages, lang]
+        }));
+      };
+
+      const handleInterests = (interest) => {
+        setProfile(prev => ({
+          ...prev,
+          interests: prev.interests.includes(interest)
+            ? prev.interests.filter(i => i !== interest)
+            : [...prev.interests, interest]
+        }));
+      };
+
+      const getRecommendedSoil = () => {
+        if (profile.interests.length > 0) return profile.interests[0];
+        if (profile.languages.includes('Python')) return 'AI/ML';
+        if (profile.languages.includes('Rust') || profile.languages.includes('Go')) return 'DevOps';
+        return 'Web Development';
+      };
+
+      const [selectedSoil, setSelectedSoil] = useState('');
+
+      useEffect(() => {
+        if (step === 2 && !selectedSoil) {
+          setSelectedSoil(getRecommendedSoil());
+        }
+      }, [step]);
+
+      const getSproutRoadmap = () => {
+        const soil = selectedSoil || 'Web Development';
+        return [
+          { week: 1, title: "Git & GitHub Greenhouse", desc: "Configure local git, fork first code repository, clone branches locally, push tags." },
+          { week: 2, title: `Explore ${soil} Repos`, desc: `Read folder configs of entry directories. Locate components and entry points in ${profile.languages.join('/') || 'JS'}.` },
+          { week: 3, title: "Translate & Demarcate Issues", desc: "Select a 'good first issue'. Translate complex parameter jargon into a clean milestone task-list." },
+          { week: 4, title: "First PR Merge Blossom", desc: "Make revisions, run verification builds, use PR assistant, push code and see your leaf sprout!" }
+        ];
+      };
+
+      // Step validations
+      const canProceedStep1 = profile.name && profile.githubUsername && profile.languages.length > 0;
+
+      const handleFinishOnboarding = () => {
+        const finalUser = {
+          ...user,
+          name: profile.name,
+          githubUsername: profile.githubUsername,
+          educationLevel: profile.educationLevel,
+          experienceLevel: profile.experienceLevel,
+          preferredLanguages: profile.languages,
+          interests: profile.interests,
+          availableWeeklyHours: profile.availableHours,
+          selectedSoil: selectedSoil,
+          growthStage: "Sprout",
+          streak: 1,
+          growthScore: 85,
+          preparednessLevel: "Ready to Sprout 🌱",
+          activeRoadmap: getSproutRoadmap(),
+          repositoriesCount: 0,
+          issuesSolved: 0,
+          prsOpened: 0,
+          prsMerged: 0,
+          badges: ["🌱 First Seed", "🌿 First Repository"],
+          skillsPoints: profile.languages.reduce((acc, curr) => ({ ...acc, [curr]: 20 }), { "Git": 30 })
+        };
+        addNotification("Seed Profile Created!", `Successfully sprouted your ${selectedSoil} Growth Plan. Let's make your first contribution!`);
+        onComplete(finalUser);
+      };
+
+      return (
+        <div className="w-full max-w-5xl glass-panel p-6 md:p-10 rounded-3xl border border-forest/10 shadow-2xl space-y-8 min-h-[500px] flex flex-col justify-between">
+          {/* Progress timeline */}
+          <div className="flex items-center justify-between border-b border-forest/10 pb-6">
+            <div className="text-left">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-earth">Seed Lifecycle</span>
+              <h2 className="font-display font-bold text-xl text-forest dark:text-cream">
+                {step === 1 && "Step 1: Create Your Seed Profile 🌰"}
+                {step === 2 && "Step 2: Discover Your Soil 🌾"}
+                {step === 3 && "Step 3: Sprout Growth Plan 🌲"}
+                {step === 4 && "Step 4: Learning Greenhouse 🌿"}
+                {step === 5 && "Step 5: Ready to Plant 🌳"}
+              </h2>
+            </div>
+            <div className="flex items-center gap-1.5">
+              {[1, 2, 3, 4, 5].map(idx => (
+                <div key={idx} className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold border ${step >= idx ? 'bg-forest dark:bg-mint text-cream dark:text-forest border-forest dark:border-mint' : 'border-slate-300 dark:border-slate-700 text-slate-400 dark:text-slate-655'}`}>
+                  {idx}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* STEP CONTROLLERS */}
+          <div className="flex-grow py-4">
+            
+            {/* STEP 1: CREATE YOUR SEED PROFILE */}
+            {step === 1 && (
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center text-left">
+                <div className="lg:col-span-7 space-y-4">
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-1">
+                      <label className="text-xs font-semibold text-forest dark:text-mint">Gardener Name</label>
+                      <input type="text" value={profile.name} onChange={e => setProfile(prev => ({ ...prev, name: e.target.value }))} placeholder="Tanya Lopez" className="w-full px-3 py-2 rounded-lg border border-forest/10 bg-[#FEFCE8] dark:bg-[#06180c] focus:outline-none text-xs" />
+                    </div>
+                    <div className="space-y-1">
+                      <label className="text-xs font-semibold text-forest dark:text-mint">GitHub Username</label>
+                      <input type="text" value={profile.githubUsername} onChange={e => setProfile(prev => ({ ...prev, githubUsername: e.target.value }))} placeholder="tanyalopez" className="w-full px-3 py-2 rounded-lg border border-forest/10 bg-[#FEFCE8] dark:bg-[#06180c] focus:outline-none text-xs" />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-1">
+                      <label className="text-xs font-semibold text-forest dark:text-mint">Education Level</label>
+                      <select value={profile.educationLevel} onChange={e => setProfile(prev => ({ ...prev, educationLevel: e.target.value }))} className="w-full px-3 py-2 rounded-lg border border-forest/10 bg-[#FEFCE8] dark:bg-forest-night text-xs focus:outline-none">
+                        <option value="High School">High School</option>
+                        <option value="Undergraduate">Undergraduate</option>
+                        <option value="Graduate">Graduate</option>
+                        <option value="Bootcamper">Bootcamp Graduate</option>
+                        <option value="Self-Taught">Self-Taught</option>
+                      </select>
+                    </div>
+                    <div className="space-y-1">
+                      <label className="text-xs font-semibold text-forest dark:text-mint">Experience Level</label>
+                      <select value={profile.experienceLevel} onChange={e => setProfile(prev => ({ ...prev, experienceLevel: e.target.value }))} className="w-full px-3 py-2 rounded-lg border border-forest/10 bg-[#FEFCE8] dark:bg-forest-night text-xs focus:outline-none">
+                        <option value="Beginner">Beginner (1st PR)</option>
+                        <option value="Intermediate">Intermediate (Few PRs)</option>
+                        <option value="Advanced">Advanced Developer</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="text-xs font-semibold text-forest dark:text-mint block">Preferred Coding Languages</label>
+                    <div className="flex flex-wrap gap-2">
+                      {languageList.map(lang => (
+                        <button key={lang} onClick={() => handleLanguages(lang)} className={`px-2.5 py-1.5 rounded-lg text-[10px] font-bold border transition-all ${profile.languages.includes(lang) ? 'bg-forest dark:bg-mint text-cream dark:text-forest border-forest dark:border-mint' : 'border-forest/10 hover:bg-forest/5 text-slate-500'}`}>
+                          {lang}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="text-xs font-semibold text-forest dark:text-mint block">Interests & Core Objectives</label>
+                    <div className="flex flex-wrap gap-2">
+                      {interestDomains.map(interest => (
+                        <button key={interest} onClick={() => handleInterests(interest)} className={`px-2.5 py-1.5 rounded-lg text-[10px] font-bold border transition-all ${profile.interests.includes(interest) ? 'bg-forest dark:bg-mint text-cream dark:text-forest border-forest dark:border-mint' : 'border-forest/10 hover:bg-forest/5 text-slate-500'}`}>
+                          {interest}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="text-xs font-semibold text-forest dark:text-mint">Available Hours Weekly</label>
+                    <select value={profile.availableHours} onChange={e => setProfile(prev => ({ ...prev, availableHours: e.target.value }))} className="w-full px-3 py-2 rounded-lg border border-forest/10 bg-[#FEFCE8] dark:bg-forest-night text-xs focus:outline-none">
+                      <option value="1-5 hours">1-5 hours / week</option>
+                      <option value="5-10 hours">5-10 hours / week</option>
+                      <option value="10-20 hours">10-20 hours / week</option>
+                      <option value="20+ hours">20+ hours / week</option>
+                    </select>
+                  </div>
+                </div>
+
+                {/* Animated Seed Card */}
+                <div className="lg:col-span-5 flex justify-center">
+                  <div className="w-full max-w-[260px] bg-gradient-to-b from-forest-dark to-[#082210] p-6 rounded-3xl border border-mint/20 text-cream text-center space-y-4 relative shadow-2xl">
+                    <div className="absolute top-4 left-4 text-[10px] uppercase font-bold text-mint">GARDEN PASS</div>
+                    <div className="w-20 h-20 rounded-full bg-mint/5 border border-mint/10 mx-auto flex items-center justify-center relative overflow-hidden mt-2">
+                      {profile.languages.length === 0 ? (
+                        <span className="text-4xl animate-leaf-float">🌰</span>
+                      ) : (
+                        <span className="text-4xl animate-leaf-float">🌱</span>
+                      )}
+                    </div>
+                    <div className="space-y-1">
+                      <h4 className="font-display font-extrabold text-base tracking-tight">{profile.name || "Unnamed Seed"}</h4>
+                      <p className="text-[10px] text-emerald-300">@{profile.githubUsername || "github-handle"}</p>
+                    </div>
+                    <div className="border-t border-mint/10 pt-3 text-[10px] space-y-1.5 text-left text-emerald-200/80">
+                      <div className="flex justify-between"><span>Skill:</span><span className="text-cream font-bold">{profile.experienceLevel}</span></div>
+                      <div className="flex justify-between"><span>Hours:</span><span className="text-cream font-bold">{profile.availableHours}</span></div>
+                      <div className="flex justify-between items-center">
+                        <span>Grows:</span>
+                        <span className="text-mint font-bold text-right truncate max-w-[120px]">{profile.languages.join(', ') || 'No Seeds selected'}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* STEP 2: DISCOVER YOUR SOIL */}
+            {step === 2 && (
+              <div className="space-y-6">
+                <p className="text-xs text-slate-500 dark:text-emerald-300 text-center max-w-xl mx-auto">
+                  Based on your coding interests and preferred coding languages, our system recommends these gardening soils. Select one to prepare your ecosystem plots.
+                </p>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {interestDomains.map(soil => {
+                    const isRecommended = getRecommendedSoil() === soil;
+                    const isSelected = selectedSoil === soil;
+                    return (
+                      <div key={soil} onClick={() => setSelectedSoil(soil)} className={`p-5 rounded-2xl border cursor-pointer hover-grow flex flex-col justify-between space-y-4 text-left transition-all ${isSelected ? 'bg-forest/5 dark:bg-mint/5 border-forest dark:border-mint' : 'bg-cream/15 dark:bg-[#081a0e] border-forest/10'}`}>
+                        <div className="flex justify-between items-start">
+                          <span className="text-2xl">
+                            {soil === "Web Development" && "🕸️"}
+                            {soil === "AI/ML" && "🤖"}
+                            {soil === "Cybersecurity" && "🛡️"}
+                            {soil === "Mobile Development" && "📱"}
+                            {soil === "DevOps" && "♾️"}
+                            {soil === "Cloud Computing" && "☁️"}
+                          </span>
+                          {isRecommended && (
+                            <span className="px-2 py-0.5 rounded text-[8px] bg-earth text-cream font-bold uppercase tracking-wider">Ideal Soil</span>
+                          )}
+                        </div>
+                        <div>
+                          <h4 className="font-display font-bold text-sm text-forest dark:text-mint">{soil}</h4>
+                          <p className="text-[10px] text-slate-405 dark:text-emerald-350/60 leading-normal pt-1">
+                            Plant seeds here to build libraries, solve system scripts, and compile dependencies.
+                          </p>
+                        </div>
+                        <div className="text-[10px] font-semibold text-slate-500 flex items-center justify-between">
+                          <span>Plot: Ready to Till</span>
+                          <span className={isSelected ? 'text-forest dark:text-mint' : 'text-slate-300'}>✓ Selected</span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* STEP 3: GROWTH PLAN GENERATOR */}
+            {step === 3 && (
+              <div className="space-y-6">
+                <p className="text-xs text-slate-500 dark:text-emerald-300 text-center max-w-xl mx-auto">
+                  Your customized roadmap based on your selection of the <strong className="text-forest dark:text-mint">{selectedSoil}</strong> garden plot.
+                </p>
+
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-6 relative">
+                  <div className="hidden md:block absolute top-[40px] left-[10%] right-[10%] h-0.5 bg-dashed border-t-2 border-forest/20 dark:border-mint/20 pointer-events-none"></div>
+                  
+                  {getSproutRoadmap().map((rd, i) => (
+                    <div key={rd.week} className="flex flex-col items-center text-center space-y-3 z-10">
+                      <div className="w-16 h-16 rounded-full bg-[#FEFCE8] dark:bg-forest-night border-2 border-forest dark:border-mint text-forest dark:text-mint flex items-center justify-center font-display font-extrabold text-lg shadow">
+                        {i === 0 && "🌰"}
+                        {i === 1 && "🌱"}
+                        {i === 2 && "🌿"}
+                        {i === 3 && "🌳"}
+                      </div>
+                      <div className="space-y-1">
+                        <span className="text-[9px] font-bold text-earth uppercase">Week {rd.week}</span>
+                        <h4 className="font-display font-bold text-xs text-forest dark:text-mint leading-tight">{rd.title}</h4>
+                        <p className="text-[10px] text-slate-500 dark:text-emerald-300/70 leading-relaxed max-w-[180px] mx-auto">{rd.desc}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* STEP 4: LEARNING GREENHOUSE */}
+            {step === 4 && (
+              <div className="space-y-6">
+                <p className="text-xs text-slate-500 dark:text-emerald-300 text-center max-w-xl mx-auto">
+                  We've gathered these starting booklets in the greenhouse to enrich your seedling soil.
+                </p>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {INITIAL_RESOURCES.map(res => (
+                    <div key={res.id} className="p-4 rounded-xl border border-forest/10 bg-forest/5 dark:bg-mint/5 flex items-start gap-4 text-left hover-grow">
+                      <div className="p-3 bg-forest text-cream rounded-lg">
+                        {res.type === 'Video' ? <i data-lucide="play" className="w-4 h-4"></i> : <i data-lucide="book-open" className="w-4 h-4"></i>}
+                      </div>
+                      <div className="space-y-1">
+                        <span className="px-2 py-0.5 rounded text-[8px] bg-mint dark:text-forest font-semibold uppercase">{res.type}</span>
+                        <h4 className="font-display font-bold text-xs text-forest dark:text-cream">{res.title}</h4>
+                        <p className="text-[10px] text-slate-500 dark:text-emerald-350/80 leading-normal">{res.desc}</p>
+                        <span className="text-[9px] text-slate-400 block pt-1">Time: {res.duration}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* STEP 5: READY TO PLANT */}
+            {step === 5 && (
+              <div className="max-w-xl mx-auto space-y-6 text-center">
+                <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-forest dark:bg-mint text-cream dark:text-forest text-4xl animate-leaf-float">
+                  🌳
+                </div>
+
+                <div className="space-y-2">
+                  <h3 className="font-display font-extrabold text-2xl text-forest dark:text-mint">Ready to Till the Earth</h3>
+                  <p className="text-xs text-slate-550 dark:text-emerald-300">
+                    Your coding seed is watered. You have built a custom roadmap, analyzed the recommended soils, and are primed to sprout.
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-3 gap-4 border-y border-forest/10 py-4 text-center">
+                  <div>
+                    <h5 className="text-[10px] font-bold text-slate-400 uppercase">Growth Score</h5>
+                    <span className="font-display font-extrabold text-lg text-forest dark:text-mint">85%</span>
+                  </div>
+                  <div>
+                    <h5 className="text-[10px] font-bold text-slate-400 uppercase">Preparedness</h5>
+                    <span className="font-display font-semibold text-xs text-forest dark:text-mint">Sprout Ready</span>
+                  </div>
+                  <div>
+                    <h5 className="text-[10px] font-bold text-slate-400 uppercase">First Target</h5>
+                    <span className="font-display font-semibold text-xs text-forest dark:text-mint">facebook/react</span>
+                  </div>
+                </div>
+
+                <div className="pt-2">
+                  <button onClick={handleFinishOnboarding} className="px-8 py-3.5 bg-forest hover:bg-forest-light dark:bg-mint dark:text-forest dark:hover:bg-mint-dark text-cream font-bold rounded-xl shadow-lg hover:scale-105 transition-all">
+                    Plant My First Contribution
+                  </button>
+                </div>
+              </div>
+            )}
+
+          </div>
+
+          {/* BACK AND NEXT BUTTONS */}
+          <div className="flex items-center justify-between border-t border-forest/10 pt-6">
+            <button onClick={() => setStep(prev => Math.max(1, prev - 1))} disabled={step === 1} className="px-4 py-2 border border-forest/15 rounded-xl text-xs font-semibold text-slate-500 disabled:opacity-50 hover:bg-forest/5">
+              Back
+            </button>
+            <span className="text-[10px] font-bold text-slate-400">Step {step} of 5</span>
+            {step < 5 ? (
+              <button onClick={() => setStep(prev => Math.min(5, prev + 1))} disabled={step === 1 && !canProceedStep1} className="px-5 py-2 bg-forest dark:bg-mint text-cream dark:text-forest rounded-xl text-xs font-bold disabled:opacity-50 hover:bg-forest-light">
+                Next Step
+              </button>
+            ) : (
+              <div className="w-16"></div>
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    // --- MAIN PRODUCT DASHBOARD MAIN CONTAINER ---
+    function DashboardMain({ user, activeTab, setActiveTab, onUserUpdate, addNotification }) {
+      // Local state syncing repos
+      const [repos, setRepos] = useState(INITIAL_REPOSITORIES);
+      const [selectedRepo, setSelectedRepo] = useState(repos[0]);
+      const [issueUrl, setIssueUrl] = useState('');
+      const [repoUrl, setRepoUrl] = useState('');
+      const [loading, setLoading] = useState(false);
+
+      // AI simplify/translate state results
+      const [simplifierResult, setSimplifierResult] = useState(repos[0]);
+      const [translatorResult, setTranslatorResult] = useState(null);
+
+      // Interactive Git Guide index
+      const [gitStep, setGitStep] = useState(0);
+
+      // PR Assistant states
+      const [prBranch, setPrBranch] = useState('fix/warning-types');
+      const [prIssue, setPrIssue] = useState('#22104 - development warnings crash browser on bad format');
+      const [prDetails, setPrDetails] = useState('Ensured warning check handles unexpected string configurations by adding standard check tags.');
+
+      // Local db metrics for contribution
+      const [contributions, setContributions] = useState([
+        { id: 1, repo: "facebook/react", issue: "#22104 development warning log crash", status: "Merged", date: "June 20, 2026", type: "Pruning" }
+      ]);
+      const [streak, setStreak] = useState(3);
+      const [earnedBadges, setEarnedBadges] = useState(["🌱 First Seed", "🌿 First Repository"]);
+
+      // Run AI Simplifier
+      const handleSimplify = (url) => {
+        setLoading(true);
+        setTimeout(() => {
+          // Mock finding matching repo or generating a custom one
+          const match = repos.find(r => url.includes(r.name)) || repos[0];
+          setSimplifierResult(match);
+          setLoading(false);
+          addNotification("Repository Simplified", `Visual layout for ${match.name} resolved successfully.`);
+        }, 1200);
+      };
+
+      // Run Issue Translator
+      const handleTranslate = (url) => {
+        setLoading(true);
+        setTimeout(() => {
+          setTranslatorResult({
+            title: "development warnings crash browser on bad format",
+            jargonExplanation: "When the application runs in development mode, triggering helper errors with non-standard formatting results in a browser crash instead of a silent console warning alert.",
+            steps: [
+              "Locate the ReactDOMRoot warning checks file under ReactDOMRoot.js",
+              "Identify the boundary check loop where logs compile arguments",
+              "Wrap argument parameters in a string fallback check: String(arg)",
+              "Write validation tests checking parameter warnings print successfully."
+            ],
+            skills: ["JavaScript", "Error Boundaries", "Vite Console Checks"],
+            duration: "Estimated 2 hours",
+            difficulty: "Sprout"
+          });
+          setLoading(false);
+          addNotification("Issue Deciphered", "GitHub issue parameters rewritten into plain milestones.");
+        }, 1200);
+      };
+
+      // Complete Git terminal simulation
+      const gitCommands = [
+        { cmd: `git clone ${simplifierResult.url}.git`, output: "Cloning into 'react'...\nremote: Enumerating objects: 1845, done.\nReceiving objects: 100% (1845/1845), done." },
+        { cmd: "git checkout -b fix/warning-types", output: "Switched to a new branch 'fix/warning-types'" },
+        { cmd: "npm install", output: "added 240 packages in 4s\nfound 0 vulnerabilities" },
+        { cmd: "git commit -am 'fix: wrap warning variables in String fallback'", output: "[fix/warning-types d3b7c2a] fix: wrap warning variables in String fallback\n1 file changed, 4 insertions(+), 1 deletion(-)" },
+        { cmd: "git push origin fix/warning-types", output: "Enumerating objects: 5, done.\nWriting objects: 100% (3/3), done.\nTo github.com:facebook/react.git\n* [new branch]      fix/warning-types -> fix/warning-types" }
+      ];
+
+      const unlockBadge = (badgeName) => {
+        if (!earnedBadges.includes(badgeName)) {
+          setEarnedBadges(prev => [...prev, badgeName]);
+          addNotification("Achievement Unlocked!", `Congrats! You've earned the "${badgeName}" badge.`);
+        }
+      };
+
+      const handleSimulateMerge = () => {
+        unlockBadge("🏆 First Merge");
+        unlockBadge("🌳 First Pull Request");
+        unlockBadge("🍃 First Issue");
+        setStreak(prev => prev + 1);
+        setContributions(prev => [
+          { id: Date.now(), repo: simplifierResult.name, issue: translatorResult ? translatorResult.title : "Clean compile config logs", status: "Merged", date: "Just now", type: "Watering" },
+          ...prev
+        ]);
+        addNotification("PR Merged!", `Your contribution branch to ${simplifierResult.name} was successfully merged!`);
+      };
+
+      return (
+        <div className="w-full max-w-7xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          
+          {/* LEFT SIDEBAR NAVIGATION */}
+          <div className="lg:col-span-3 space-y-4">
+            {/* User Profile Card */}
+            <div className="glass-panel p-5 rounded-2xl border border-forest/10 space-y-4 text-center relative overflow-hidden">
+              <div className="w-16 h-16 rounded-full bg-forest dark:bg-mint text-cream dark:text-forest mx-auto flex items-center justify-center font-display font-bold text-xl relative">
+                {user.name ? user.name.slice(0,2).toUpperCase() : "G"}
+              </div>
+              <div className="space-y-1">
+                <h4 className="font-display font-extrabold text-sm text-forest dark:text-cream">{user.name}</h4>
+                <p className="text-[10px] text-slate-400">@{user.githubUsername}</p>
+              </div>
+              <div className="border-t border-forest/5 pt-3 text-[10px] space-y-1.5 text-left text-slate-500 dark:text-emerald-300">
+                <div className="flex justify-between"><span>Ecosystem Soil:</span><span className="text-forest dark:text-mint font-bold">{user.selectedSoil || 'Web Dev'}</span></div>
+                <div className="flex justify-between"><span>Current Streak:</span><span className="text-forest dark:text-mint font-bold">🔥 {streak} days</span></div>
+                <div className="flex justify-between"><span>Growth Stage:</span><span className="text-forest dark:text-mint font-semibold">🌱 {user.growthStage}</span></div>
+              </div>
+            </div>
+
+            {/* Navigation Tabs */}
+            <div className="glass-panel p-2.5 rounded-2xl border border-forest/10 flex flex-col space-y-1 text-left text-xs font-semibold text-slate-500 dark:text-emerald-300">
+              <button onClick={() => setActiveTab('overview')} className={`px-4 py-2.5 rounded-xl flex items-center gap-2.5 transition-all ${activeTab === 'overview' ? 'bg-forest dark:bg-mint text-cream dark:text-forest' : 'hover:bg-forest/5'}`}>
+                <i data-lucide="layout-dashboard" className="w-4 h-4"></i> Overview
+              </button>
+              <button onClick={() => setActiveTab('simplify')} className={`px-4 py-2.5 rounded-xl flex items-center gap-2.5 transition-all ${activeTab === 'simplify' ? 'bg-forest dark:bg-mint text-cream dark:text-forest' : 'hover:bg-forest/5'}`}>
+                <i data-lucide="binary" className="w-4 h-4"></i> Repo Simplifier
+              </button>
+              <button onClick={() => setActiveTab('translate')} className={`px-4 py-2.5 rounded-xl flex items-center gap-2.5 transition-all ${activeTab === 'translate' ? 'bg-forest dark:bg-mint text-cream dark:text-forest' : 'hover:bg-forest/5'}`}>
+                <i data-lucide="languages" className="w-4 h-4"></i> Issue Translator
+              </button>
+              <button onClick={() => setActiveTab('guide')} className={`px-4 py-2.5 rounded-xl flex items-center gap-2.5 transition-all ${activeTab === 'guide' ? 'bg-forest dark:bg-mint text-cream dark:text-forest' : 'hover:bg-forest/5'}`}>
+                <i data-lucide="terminal" className="w-4 h-4"></i> Git Guide
+              </button>
+              <button onClick={() => setActiveTab('assistant')} className={`px-4 py-2.5 rounded-xl flex items-center gap-2.5 transition-all ${activeTab === 'assistant' ? 'bg-forest dark:bg-mint text-cream dark:text-forest' : 'hover:bg-forest/5'}`}>
+                <i data-lucide="git-pull-request" className="w-4 h-4"></i> PR Assistant
+              </button>
+              <button onClick={() => setActiveTab('tracker')} className={`px-4 py-2.5 rounded-xl flex items-center gap-2.5 transition-all ${activeTab === 'tracker' ? 'bg-forest dark:bg-mint text-cream dark:text-forest' : 'hover:bg-forest/5'}`}>
+                <i data-lucide="flower" className="w-4 h-4"></i> Contribution Tracker
+              </button>
+              <button onClick={() => setActiveTab('achievements')} className={`px-4 py-2.5 rounded-xl flex items-center gap-2.5 transition-all ${activeTab === 'achievements' ? 'bg-forest dark:bg-mint text-cream dark:text-forest' : 'hover:bg-forest/5'}`}>
+                <i data-lucide="award" className="w-4 h-4"></i> Achievements
+              </button>
+              <button onClick={() => setActiveTab('analytics')} className={`px-4 py-2.5 rounded-xl flex items-center gap-2.5 transition-all ${activeTab === 'analytics' ? 'bg-forest dark:bg-mint text-cream dark:text-forest' : 'hover:bg-forest/5'}`}>
+                <i data-lucide="bar-chart-2" className="w-4 h-4"></i> Contributor Analytics
+              </button>
+            </div>
+          </div>
+
+          {/* MAIN WORKSPACE CONTENT */}
+          <div className="lg:col-span-9 space-y-6">
+
+            {/* TAB 1: OVERVIEW & DISCOVERY */}
+            {activeTab === 'overview' && (
+              <div className="space-y-6 text-left">
+                {/* Hero */}
+                <div className="glass-panel p-6 rounded-3xl border border-forest/10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                  <div className="space-y-1">
+                    <span className="text-[10px] font-bold text-earth uppercase">Workspace Active</span>
+                    <h3 className="font-display font-extrabold text-xl text-forest dark:text-mint">Turn Your First Seed Into Real Contributions</h3>
+                    <p className="text-xs text-slate-505 dark:text-emerald-300 leading-relaxed">Search beginner friendly repositories, simplify code structures, and resolve cryptic issue markers.</p>
+                  </div>
+                  <div className="flex gap-2">
+                    <span className="px-3 py-1.5 bg-forest text-cream rounded-xl text-xs font-semibold flex items-center gap-1.5"><span className="w-2 h-2 bg-emerald-400 rounded-full animate-pulse"></span>Active Growth</span>
+                  </div>
+                </div>
+
+                {/* Grid stats */}
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                  <div className="glass-panel p-4 rounded-xl border border-forest/10 space-y-1 text-center">
+                    <i data-lucide="eye" className="w-5 h-5 mx-auto text-sky"></i>
+                    <span className="text-[9px] uppercase text-slate-400 font-bold">Repos Visited</span>
+                    <h4 className="font-display font-extrabold text-lg text-forest dark:text-cream">3</h4>
+                  </div>
+                  <div className="glass-panel p-4 rounded-xl border border-forest/10 space-y-1 text-center">
+                    <i data-lucide="check-circle" className="w-5 h-5 mx-auto text-emerald-500"></i>
+                    <span className="text-[9px] uppercase text-slate-400 font-bold">Issues Translated</span>
+                    <h4 className="font-display font-extrabold text-lg text-forest dark:text-cream">2</h4>
+                  </div>
+                  <div className="glass-panel p-4 rounded-xl border border-forest/10 space-y-1 text-center">
+                    <i data-lucide="git-merge" className="w-5 h-5 mx-auto text-earth-light"></i>
+                    <span className="text-[9px] uppercase text-slate-400 font-bold">PRs Merged</span>
+                    <h4 className="font-display font-extrabold text-lg text-forest dark:text-cream">{contributions.filter(c => c.status === "Merged").length}</h4>
+                  </div>
+                  <div className="glass-panel p-4 rounded-xl border border-forest/10 space-y-1 text-center">
+                    <i data-lucide="award" className="w-5 h-5 mx-auto text-mint-dark"></i>
+                    <span className="text-[9px] uppercase text-slate-400 font-bold">Badges Earned</span>
+                    <h4 className="font-display font-extrabold text-lg text-forest dark:text-cream">{earnedBadges.length}</h4>
+                  </div>
+                </div>
+
+                {/* Repository Discovery Engine */}
+                <div className="glass-panel p-6 rounded-3xl border border-forest/10 space-y-4">
+                  <h4 className="font-display font-extrabold text-sm text-forest dark:text-mint flex items-center gap-1.5">
+                    <i data-lucide="compass" className="w-4 h-4"></i> Repository Discovery Engine
+                  </h4>
+                  <p className="text-[11px] text-slate-500 dark:text-emerald-300">
+                    Filter curated repositories match-marked for beginners, showing code maintainers and active issue availability levels.
+                  </p>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    {repos.map(r => (
+                      <div key={r.id} className="p-4 rounded-xl border border-forest/10 hover-grow flex flex-col justify-between space-y-3">
+                        <div className="space-y-1">
+                          <div className="flex justify-between items-center">
+                            <span className="text-[9px] font-bold text-slate-400">{r.language}</span>
+                            <span className="px-2 py-0.5 rounded text-[8px] bg-mint dark:text-forest font-semibold">{r.difficulty}</span>
+                          </div>
+                          <h5 className="font-display font-bold text-xs text-forest dark:text-cream">{r.name}</h5>
+                          <p className="text-[10px] text-slate-500 dark:text-emerald-300/70 leading-normal line-clamp-2">{r.description}</p>
+                        </div>
+                        <div className="pt-2 border-t border-forest/5 flex items-center justify-between text-[10px] text-slate-400">
+                          <span>★ {r.stars}</span>
+                          <button onClick={() => { setSelectedRepo(r); setActiveTab('simplify'); }} className="text-forest dark:text-mint font-bold hover:underline">
+                            Simplify App
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Recommended Next Steps */}
+                <div className="glass-panel p-6 rounded-3xl border border-forest/10 space-y-4">
+                  <h4 className="font-display font-extrabold text-sm text-forest dark:text-mint flex items-center gap-1.5">
+                    <i data-lucide="sparkles" className="w-4 h-4"></i> Recommended Next Steps
+                  </h4>
+                  <div className="space-y-2 text-xs">
+                    <div className="p-3 bg-forest/5 border border-forest/5 rounded-xl flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <i data-lucide="check-square" className="w-4 h-4 text-forest dark:text-mint"></i>
+                        <span>Clone and simplify <strong>facebook/react</strong> package file structures</span>
+                      </div>
+                      <span className="text-[9px] text-slate-400">In Progress</span>
+                    </div>
+                    <div className="p-3 bg-forest/5 border border-forest/5 rounded-xl flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <i data-lucide="square" className="w-4 h-4 text-slate-300"></i>
+                        <span>Translate and solve issue #22104 using Issue Translator</span>
+                      </div>
+                      <span className="text-[9px] text-slate-400">Todo</span>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+            )}
+
+            {/* TAB 2: AI REPOSITORY SIMPLIFIER */}
+            {activeTab === 'simplify' && (
+              <div className="space-y-6 text-left">
+                <div className="glass-panel p-6 rounded-3xl border border-forest/10 space-y-4">
+                  <h4 className="font-display font-extrabold text-sm text-forest dark:text-mint flex items-center gap-1.5">
+                    <i data-lucide="binary" className="w-4 h-4"></i> AI Repository Simplifier
+                  </h4>
+                  <p className="text-[11px] text-slate-500 dark:text-emerald-300">
+                    Enter the URL of any GitHub repository. Open Orbit will prune compiler logs and test directories, highlighting main file entry configurations.
+                  </p>
+                  
+                  <div className="flex gap-2">
+                    <input type="text" value={repoUrl} onChange={e => setRepoUrl(e.target.value)} placeholder="https://github.com/facebook/react" className="w-full px-4 py-2.5 rounded-xl border border-forest/10 bg-[#FEFCE8] dark:bg-[#06180c] focus:outline-none text-xs" />
+                    <button onClick={() => handleSimplify(repoUrl)} className="px-5 py-2.5 bg-forest dark:bg-mint text-cream dark:text-forest rounded-xl text-xs font-bold whitespace-nowrap hover:bg-forest-light">
+                      Simplify Repo
+                    </button>
+                  </div>
+
+                  {loading ? (
+                    <div className="py-12 text-center text-xs font-semibold text-slate-500 animate-pulse">
+                      Analyzing package parameters & code directories...
+                    </div>
+                  ) : simplifierResult && (
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-4 border-t border-forest/5">
+                      {/* Structure Tree */}
+                      <div className="lg:col-span-6 space-y-2">
+                        <span className="text-[10px] font-bold text-slate-400 uppercase block">Pruned File Structure</span>
+                        <div className="p-4 rounded-2xl bg-forest-night text-emerald-300 text-[11px] font-mono space-y-2 max-h-[300px] overflow-y-auto border border-mint/10">
+                          <div>📂 {simplifierResult.name} /</div>
+                          {simplifierResult.structure.map((item, idx) => (
+                            <div key={idx} className="pl-4 flex items-center justify-between">
+                              <span>{item.type === 'dir' ? '📂' : '📄'} {item.name}</span>
+                              {item.isEntry && <span className="px-1.5 py-0.5 rounded text-[8px] bg-sky text-white font-bold">Entry Point</span>}
+                              {item.isLogic && <span className="px-1.5 py-0.5 rounded text-[8px] bg-earth text-white font-bold">Main Logic</span>}
+                              {item.isConfig && <span className="px-1.5 py-0.5 rounded text-[8px] bg-mint text-forest font-bold">Config</span>}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Explanation Block */}
+                      <div className="lg:col-span-6 space-y-4">
+                        <div>
+                          <span className="text-[9px] uppercase font-bold text-slate-400">Core Purpose</span>
+                          <p className="text-xs text-slate-650 dark:text-emerald-100/90 leading-relaxed font-semibold">{simplifierResult.purpose}</p>
+                        </div>
+                        
+                        <div className="space-y-1.5">
+                          <span className="text-[9px] uppercase font-bold text-slate-400">Contribution Opportunities</span>
+                          <ul className="list-disc pl-4 text-[11px] text-slate-500 dark:text-emerald-300/80 space-y-1">
+                            {simplifierResult.opportunities.map((o, idx) => (
+                              <li key={idx}>{o}</li>
+                            ))}
+                          </ul>
+                        </div>
+
+                        <div className="pt-2 border-t border-forest/5 flex items-center justify-between text-xs">
+                          <div>
+                            <span className="text-[9px] text-slate-400 block uppercase">Beginner Score</span>
+                            <span className="font-bold text-forest dark:text-mint">9.2 / 10</span>
+                          </div>
+                          <button onClick={() => { setIssueUrl("https://github.com/facebook/react/issues/22104"); setActiveTab('translate'); }} className="px-4 py-2 border border-forest/20 rounded-xl text-xs font-bold text-forest dark:text-mint hover:bg-forest/5">
+                            Find Issues
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* TAB 3: ISSUE TRANSLATOR */}
+            {activeTab === 'translate' && (
+              <div className="space-y-6 text-left">
+                <div className="glass-panel p-6 rounded-3xl border border-forest/10 space-y-4">
+                  <h4 className="font-display font-extrabold text-sm text-forest dark:text-mint flex items-center gap-1.5">
+                    <i data-lucide="languages" className="w-4 h-4"></i> AI Issue Translator
+                  </h4>
+                  <p className="text-[11px] text-slate-500 dark:text-emerald-300">
+                    Paste a confusing GitHub issue URL. Open Orbit translates jargon parameters into step-by-step plain English milestones.
+                  </p>
+
+                  <div className="flex gap-2">
+                    <input type="text" value={issueUrl} onChange={e => setIssueUrl(e.target.value)} placeholder="https://github.com/facebook/react/issues/22104" className="w-full px-4 py-2.5 rounded-xl border border-forest/10 bg-[#FEFCE8] dark:bg-[#06180c] focus:outline-none text-xs" />
+                    <button onClick={() => handleTranslate(issueUrl)} className="px-5 py-2.5 bg-forest dark:bg-mint text-cream dark:text-forest rounded-xl text-xs font-bold whitespace-nowrap hover:bg-forest-light">
+                      Translate Issue
+                    </button>
+                  </div>
+
+                  {loading ? (
+                    <div className="py-12 text-center text-xs font-semibold text-slate-500 animate-pulse">
+                      Translating issues tags & requirements checklist...
+                    </div>
+                  ) : translatorResult ? (
+                    <div className="space-y-4 pt-4 border-t border-forest/5">
+                      <div>
+                        <span className="text-[10px] font-bold text-slate-400 uppercase">Jargon Cleanup</span>
+                        <h4 className="font-display font-bold text-sm text-forest dark:text-cream leading-tight mt-1">{translatorResult.title}</h4>
+                        <p className="text-xs text-slate-650 dark:text-emerald-250/90 leading-relaxed pt-2">{translatorResult.jargonExplanation}</p>
+                      </div>
+
+                      <div className="space-y-2">
+                        <span className="text-[10px] font-bold text-slate-400 uppercase block">Step-By-Step Solution Checklist</span>
+                        <div className="space-y-2">
+                          {translatorResult.steps.map((s, idx) => (
+                            <div key={idx} className="p-3 bg-forest/5 border border-forest/5 rounded-xl flex items-start gap-2.5 text-xs">
+                              <span className="font-bold text-earth">{idx+1}.</span>
+                              <p className="text-slate-600 dark:text-emerald-200">{s}</p>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="pt-4 border-t border-forest/5 flex items-center justify-between text-xs">
+                        <div>
+                          <span className="text-[9px] text-slate-400 block uppercase">Estimate Completion</span>
+                          <span className="font-bold text-forest dark:text-mint">{translatorResult.duration}</span>
+                        </div>
+                        <button onClick={() => setActiveTab('guide')} className="px-5 py-2.5 bg-forest dark:bg-mint text-cream dark:text-forest rounded-xl text-xs font-bold hover:bg-forest-light">
+                          Start Contribution Code
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="p-6 text-center text-xs text-slate-400 border border-dashed border-forest/10 rounded-2xl">
+                      Paste an issue link above to see the step-by-step breakdown.
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* TAB 4: INTERACTIVE GIT GUIDE */}
+            {activeTab === 'guide' && (
+              <div className="space-y-6 text-left">
+                <div className="glass-panel p-6 rounded-3xl border border-forest/10 space-y-4">
+                  <h4 className="font-display font-extrabold text-sm text-forest dark:text-mint flex items-center gap-1.5">
+                    <i data-lucide="terminal" className="w-4 h-4"></i> Interactive Git Workflow
+                  </h4>
+                  <p className="text-[11px] text-slate-500 dark:text-emerald-350">
+                    Follow the commands sequentially inside our simulated sandbox terminal to safely complete the contribution cycle.
+                  </p>
+
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-2">
+                    {/* Steps list */}
+                    <div className="lg:col-span-5 space-y-2.5">
+                      {gitCommands.map((cmd, idx) => (
+                        <div key={idx} onClick={() => setGitStep(idx)} className={`p-3 rounded-xl border cursor-pointer transition-all ${gitStep === idx ? 'bg-forest/5 dark:bg-mint/5 border-forest dark:border-mint' : 'bg-transparent border-forest/5 opacity-70'}`}>
+                          <h5 className="text-[11px] font-bold text-forest dark:text-mint">Step {idx+1}: {idx === 0 ? "Clone Repo" : idx === 1 ? "New Branch" : idx === 2 ? "Install Packages" : idx === 3 ? "Commit Revisions" : "Push Changes"}</h5>
+                          <span className="text-[9px] font-mono text-slate-400 block pt-1">{cmd.cmd}</span>
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* Simulated terminal */}
+                    <div className="lg:col-span-7 bg-[#06180c] border border-mint/10 rounded-2xl p-4 font-mono text-xs text-emerald-350 flex flex-col justify-between min-h-[220px]">
+                      <div>
+                        <div className="flex items-center justify-between pb-2 border-b border-mint/5 mb-3 text-[10px] text-slate-400">
+                          <span>Sandbox Console - Terminal</span>
+                          <span className="text-emerald-400">● Live Connected</span>
+                        </div>
+                        <div className="space-y-2">
+                          <div><span className="text-forest-light dark:text-mint">orbit-terminal:~$</span> {gitCommands[gitStep].cmd}</div>
+                          <div className="text-slate-400 leading-relaxed whitespace-pre-line">{gitCommands[gitStep].output}</div>
+                        </div>
+                      </div>
+
+                      <div className="pt-4 flex items-center justify-between border-t border-mint/5 text-[10px]">
+                        <span>Interactive Sandbox Simulator</span>
+                        <button onClick={() => setGitStep(prev => Math.min(gitCommands.length - 1, prev + 1))} className="px-3 py-1 bg-mint text-forest font-bold rounded hover:bg-mint-dark">
+                          Run Step
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="pt-4 border-t border-forest/5 flex justify-end">
+                    <button onClick={() => setActiveTab('assistant')} className="px-5 py-2.5 bg-forest dark:bg-mint text-cream dark:text-forest rounded-xl text-xs font-bold hover:bg-forest-light">
+                      Create Pull Request
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* TAB 5: AI PR ASSISTANT */}
+            {activeTab === 'assistant' && (
+              <div className="space-y-6 text-left">
+                <div className="glass-panel p-6 rounded-3xl border border-forest/10 space-y-4">
+                  <h4 className="font-display font-extrabold text-sm text-forest dark:text-mint flex items-center gap-1.5">
+                    <i data-lucide="git-pull-request" className="w-4 h-4"></i> AI Pull Request Assistant
+                  </h4>
+                  <p className="text-[11px] text-slate-505 dark:text-emerald-350">
+                    Input details of your code revisions. Our assistant compiles standard, formatted markdown templates you can paste directly to GitHub.
+                  </p>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-1">
+                      <label className="text-[10px] font-bold text-slate-400 uppercase">Git Branch Name</label>
+                      <input type="text" value={prBranch} onChange={e => setPrBranch(e.target.value)} className="w-full px-3 py-2 rounded-lg border border-forest/10 bg-[#FEFCE8] dark:bg-forest-night text-xs focus:outline-none" />
+                    </div>
+                    <div className="space-y-1">
+                      <label className="text-[10px] font-bold text-slate-400 uppercase">Selected Issue Target</label>
+                      <input type="text" value={prIssue} onChange={e => setPrIssue(e.target.value)} className="w-full px-3 py-2 rounded-lg border border-forest/10 bg-[#FEFCE8] dark:bg-forest-night text-xs focus:outline-none" />
+                    </div>
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="text-[10px] font-bold text-slate-400 uppercase">Brief Revisions Details</label>
+                    <textarea rows="3" value={prDetails} onChange={e => setPrDetails(e.target.value)} className="w-full px-3 py-2 rounded-lg border border-forest/10 bg-[#FEFCE8] dark:bg-forest-night text-xs focus:outline-none resize-none"></textarea>
+                  </div>
+
+                  <div className="space-y-2">
+                    <span className="text-[10px] font-bold text-slate-400 uppercase block">Generated PR Template</span>
+                    <div className="p-4 rounded-xl bg-forest-night text-emerald-250 font-mono text-[11px] space-y-3 relative border border-mint/10">
+                      <div className="absolute top-2 right-2">
+                        <button onClick={() => { addNotification("Template Copied", "PR Template parameters copied to keyboard."); }} className="p-1.5 bg-mint/15 text-mint rounded hover:bg-mint/30"><i data-lucide="copy" className="w-3.5 h-3.5"></i></button>
+                      </div>
+                      <div>
+                        <strong className="text-cream">PR Title:</strong> fix: wrap development warning parameters in fallback strings
+                      </div>
+                      <div className="border-t border-mint/10 pt-2 space-y-2 leading-relaxed">
+                        <div><strong className="text-cream">### Purpose:</strong> Resolves {prIssue}</div>
+                        <div><strong className="text-cream">### Revisions:</strong></div>
+                        <div className="pl-4">- Added type validity boundaries to log compile files</div>
+                        <div className="pl-4">- {prDetails}</div>
+                        <div><strong className="text-cream">### Testing Checklist:</strong></div>
+                        <div className="pl-4">[x] Verify development overlays boot successfully</div>
+                        <div className="pl-4">[x] Test parameter inputs print warning messages</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="pt-2 border-t border-forest/5 flex justify-between items-center">
+                    <span className="text-[10px] text-slate-400">Copy templates to GitHub for real merges.</span>
+                    <button onClick={handleSimulateMerge} className="px-6 py-2.5 bg-earth hover:bg-earth-light text-cream rounded-xl text-xs font-bold transition-all shadow-md">
+                      Simulate Merging Pull Request 🌳
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* TAB 6: CONTRIBUTION TRACKER */}
+            {activeTab === 'tracker' && (
+              <div className="space-y-6 text-left">
+                <div className="glass-panel p-6 rounded-3xl border border-forest/10 space-y-4">
+                  <h4 className="font-display font-extrabold text-sm text-forest dark:text-mint flex items-center gap-1.5">
+                    <i data-lucide="flower" className="w-4 h-4"></i> Contribution tracker
+                  </h4>
+                  <p className="text-[11px] text-slate-500 dark:text-emerald-350">
+                    Watch your digital garden grow. Each merged contribution sprouts a new plant in your personal Open Orbit ecosystem grid.
+                  </p>
+
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-6 pt-4 border-t border-forest/5">
+                    {contributions.map((c, i) => (
+                      <div key={c.id} className="p-4 rounded-xl border border-forest/10 bg-cream/20 dark:bg-forest-night text-center space-y-2 relative overflow-hidden flex flex-col justify-between">
+                        <div className="text-3xl animate-leaf-float">
+                          {i === 0 ? "🌳" : "🌿"}
+                        </div>
+                        <div>
+                          <h5 className="font-display font-bold text-xs text-forest dark:text-cream truncate">{c.repo}</h5>
+                          <span className="text-[9px] text-slate-400 block">{c.date}</span>
+                        </div>
+                        <div className="text-[9px] font-semibold text-emerald-650 bg-emerald-50 dark:bg-emerald-950/20 dark:text-emerald-450 py-0.5 rounded">
+                          {c.status}
+                        </div>
+                      </div>
+                    ))}
+                    {contributions.length < 4 && (
+                      <div className="p-4 rounded-xl border border-dashed border-forest/15 flex flex-col items-center justify-center min-h-[120px] text-center space-y-1">
+                        <span className="text-xl text-slate-300">🌰</span>
+                        <span className="text-[9px] font-bold text-slate-400">Waiting to sprout...</span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* TAB 7: ACHIEVEMENT SYSTEM */}
+            {activeTab === 'achievements' && (
+              <div className="space-y-6 text-left">
+                <div className="glass-panel p-6 rounded-3xl border border-forest/10 space-y-4">
+                  <h4 className="font-display font-extrabold text-sm text-forest dark:text-mint flex items-center gap-1.5">
+                    <i data-lucide="award" className="w-4 h-4"></i> Achievements & Badges
+                  </h4>
+                  <p className="text-[11px] text-slate-505 dark:text-emerald-355">
+                    Acquire digital badge rewards as you complete Git workflows, translate codebase issues, and push merged branches.
+                  </p>
+
+                  <div className="grid grid-cols-2 md:grid-cols-3 gap-6 pt-4 border-t border-forest/5">
+                    {[
+                      { name: "🌱 First Seed", desc: "Formulated your first developer seed profile details.", badge: "🌱" },
+                      { name: "🌿 First Repository", desc: "Locate code entries using the Repo Simplifier.", badge: "🌿" },
+                      { name: "🍃 First Issue", desc: "Translated cryptic log warnings into solution items.", badge: "🍃" },
+                      { name: "🌳 First Pull Request", desc: "Compiled PR descriptions with the AI assistant.", badge: "🌳" },
+                      { name: "🏆 First Merge", desc: "Completed your first simulated branch merge.", badge: "🏆" },
+                      { name: "👑 Community Contributor", desc: "Grow to Oak stage of development.", badge: "👑" }
+                    ].map(badge => {
+                      const isUnlocked = earnedBadges.includes(badge.name);
+                      return (
+                        <div key={badge.name} className={`p-4 rounded-xl border text-center space-y-2 transition-all ${isUnlocked ? 'bg-forest/5 dark:bg-mint/5 border-forest dark:border-mint' : 'bg-transparent border-forest/5 opacity-40'}`}>
+                          <div className="text-3xl">{badge.badge}</div>
+                          <h5 className="font-display font-bold text-xs text-forest dark:text-cream leading-tight">{badge.name}</h5>
+                          <p className="text-[9px] text-slate-400 dark:text-emerald-350/60 leading-normal">{badge.desc}</p>
+                          <span className={`text-[8px] font-bold uppercase block ${isUnlocked ? 'text-emerald-600' : 'text-slate-400'}`}>{isUnlocked ? "Unlocked" : "Locked"}</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* TAB 8: CONTRIBUTOR ANALYTICS */}
+            {activeTab === 'analytics' && (
+              <div className="space-y-6 text-left">
+                <div className="glass-panel p-6 rounded-3xl border border-forest/10 space-y-4">
+                  <h4 className="font-display font-extrabold text-sm text-forest dark:text-mint flex items-center gap-1.5">
+                    <i data-lucide="bar-chart-2" className="w-4 h-4"></i> Contributor Analytics
+                  </h4>
+                  
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-forest/5">
+                    {/* SVG Line Chart */}
+                    <div className="space-y-2">
+                      <span className="text-[10px] font-bold text-slate-400 uppercase">Weekly Growth Progress</span>
+                      <div className="p-4 rounded-xl bg-forest/5 dark:bg-mint/5 border border-forest/5 h-44 flex items-end justify-between relative">
+                        <div className="absolute top-2 left-2 text-[9px] text-slate-400">Contributions Count</div>
+                        
+                        <div className="w-full flex items-end justify-between px-2 h-32 relative">
+                          {/* Simulated SVG Graph Line */}
+                          <svg className="absolute inset-0 w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
+                            <path d="M0,80 Q25,60 50,40 T100,20" fill="none" stroke="#166534" strokeWidth="3" />
+                            <circle cx="0" cy="80" r="3" fill="#92400E" />
+                            <circle cx="50" cy="40" r="3" fill="#38BDF8" />
+                            <circle cx="100" cy="20" r="3" fill="#86EFAC" />
+                          </svg>
+
+                          <div className="text-[8px] text-slate-400 flex justify-between w-full pt-36 absolute -bottom-1">
+                            <span>Week 1</span>
+                            <span>Week 2</span>
+                            <span>Week 3</span>
+                            <span>Week 4</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Progress Rings / Skills */}
+                    <div className="space-y-2">
+                      <span className="text-[10px] font-bold text-slate-400 uppercase">Skills Accumulated</span>
+                      <div className="p-4 rounded-xl bg-forest/5 dark:bg-mint/5 border border-forest/5 space-y-3">
+                        <div className="space-y-1">
+                          <div className="flex justify-between text-[10px]">
+                            <span>Git Version Control</span>
+                            <strong>70%</strong>
+                          </div>
+                          <div className="w-full bg-slate-200 dark:bg-emerald-950/40 h-2 rounded-full overflow-hidden">
+                            <div className="bg-forest dark:bg-mint h-full" style={{ width: '70%' }}></div>
+                          </div>
+                        </div>
+
+                        <div className="space-y-1">
+                          <div className="flex justify-between text-[10px]">
+                            <span>Code Simplification</span>
+                            <strong>50%</strong>
+                          </div>
+                          <div className="w-full bg-slate-200 dark:bg-emerald-950/40 h-2 rounded-full overflow-hidden">
+                            <div className="bg-earth h-full" style={{ width: '50%' }}></div>
+                          </div>
+                        </div>
+
+                        <div className="space-y-1">
+                          <div className="flex justify-between text-[10px]">
+                            <span>Pull Request Workflows</span>
+                            <strong>40%</strong>
+                          </div>
+                          <div className="w-full bg-slate-200 dark:bg-emerald-950/40 h-2 rounded-full overflow-hidden">
+                            <div className="bg-sky h-full" style={{ width: '40%' }}></div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+          </div>
+
+        </div>
+      );
+    }
+
+    // Mount App
+    try {
+      const rootEl = document.getElementById('root');
+      // Remove loading screen
+      const loadingEl = document.getElementById('loading-screen');
+      if (loadingEl) loadingEl.remove();
+      const root = ReactDOM.createRoot(rootEl);
+      root.render(<App />);
+    } catch(err) {
+      console.error('React mount error:', err);
+      document.getElementById('root').innerHTML = `
+        <div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#FEFCE8;padding:24px;text-align:center;">
+          <div style="font-size:48px">🌿</div>
+          <h2 style="font-family:'Inter',sans-serif;color:#166534;font-size:1.4rem;font-weight:700">Dashboard Failed to Load</h2>
+          <p style="font-family:'Inter',sans-serif;color:#6b7280;font-size:0.9rem;max-width:400px">There was a script error. Please open the browser console (F12) to see details, or try refreshing the page.</p>
+          <p style="font-family:'Inter',sans-serif;color:#ef4444;font-size:0.8rem;max-width:500px;word-break:break-all">${err.message}</p>
+          <a href="index.html" style="padding:10px 24px;background:#166534;color:#FEFCE8;border-radius:12px;font-family:'Inter',sans-serif;font-weight:600;text-decoration:none">← Back to Landing Page</a>
+        </div>`;
+    }
+  </script>
+
+</body>
+</html>
